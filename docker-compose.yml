@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: Sh0p-Pr0d-2024!
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    ports: ["8000:8000"]
+    depends_on: [db]
+
+  gateway:
+    build: ./gateway
+    network_mode: host
+
+  notifications:
+    build: ./notifications
+    privileged: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

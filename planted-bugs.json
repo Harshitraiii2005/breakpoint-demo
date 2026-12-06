@@ -1,0 +1,530 @@
+[
+ {
+  "rule": "CFG-DEBUG-TRUE",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "DEBUG = True hardcoded"
+ },
+ {
+  "rule": "CFG-CORS-WILDCARD",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "CORS * with credentials: any site can call the API as the user"
+ },
+ {
+  "rule": "SECRET",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "production DB password in source"
+ },
+ {
+  "rule": "PY-SQLI",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "search query built with an f-string: SQL injection"
+ },
+ {
+  "rule": "PY-BARE-EXCEPT",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "bare except catches KeyboardInterrupt/SystemExit"
+ },
+ {
+  "rule": "PY-SWALLOWED",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "DB error swallowed, then row is used: NameError at runtime"
+ },
+ {
+  "rule": "PY-DUP-KEY",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "'name' key twice: the product name is silently overwritten"
+ },
+ {
+  "rule": "API-NO-AUTH",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "anyone can create products"
+ },
+ {
+  "rule": "PY-BLOCKING-IN-ASYNC",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "requests.get inside async def blocks the event loop"
+ },
+ {
+  "rule": "PY-UNAWAITED",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "coroutine called without await: rates is never fetched"
+ },
+ {
+  "rule": "PY-DISCARDED-RESULT",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "currency.upper() result thrown away"
+ },
+ {
+  "rule": "PY-ASSERT-TUPLE",
+  "file": "backend/app/main.py",
+  "count": 1,
+  "bug": "assert on a tuple is always true: the check never runs"
+ },
+ {
+  "rule": "PY-MUTABLE-DEFAULT",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "tags=[] shared across requests: data leaks between users"
+ },
+ {
+  "rule": "PY-EQ-NONE",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "== None instead of is None"
+ },
+ {
+  "rule": "PY-UTCNOW",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "datetime.utcnow() returns a naive datetime (deprecated)"
+ },
+ {
+  "rule": "PY-UNSAFE-DESERIALIZE",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "pickle.loads on client data: remote code execution"
+ },
+ {
+  "rule": "PY-YAML-LOAD",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "yaml.load without SafeLoader"
+ },
+ {
+  "rule": "PY-WEAK-HASH",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "md5 for order ids"
+ },
+ {
+  "rule": "PY-NO-TIMEOUT",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "webhook call without timeout can hang a worker forever"
+ },
+ {
+  "rule": "API-NO-AUTH",
+  "file": "backend/app/orders.py",
+  "count": 2,
+  "bug": "anyone can create or cancel orders"
+ },
+ {
+  "rule": "PY-SHELL-TRUE",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "shell=True with the order id: command injection"
+ },
+ {
+  "rule": "PY-MKTEMP",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "tempfile.mktemp race condition"
+ },
+ {
+  "rule": "PY-FINALLY-EXIT",
+  "file": "backend/app/orders.py",
+  "count": 1,
+  "bug": "return in finally: total() always returns 0 and hides errors"
+ },
+ {
+  "rule": "DEP-UNPINNED",
+  "file": "backend/requirements.txt",
+  "count": 1,
+  "bug": "uvicorn not pinned"
+ },
+ {
+  "rule": "DEP-VULN",
+  "file": "backend/requirements.txt",
+  "count": 3,
+  "bug": "requests 2.19.1, PyYAML 5.3, Jinja2 2.10 have known CVEs"
+ },
+ {
+  "rule": "DOCKER-UNPINNED",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "FROM python with no tag"
+ },
+ {
+  "rule": "DOCKER-SECRET-IN-IMAGE",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "JWT signing key baked into the image"
+ },
+ {
+  "rule": "DOCKER-APT-CACHE",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "apt lists left in the image"
+ },
+ {
+  "rule": "DOCKER-CURL-PIPE",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "curl | bash at build time"
+ },
+ {
+  "rule": "DOCKER-ADD",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "ADD where COPY is enough"
+ },
+ {
+  "rule": "DOCKER-PIP-CACHE",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "pip cache kept in the image"
+ },
+ {
+  "rule": "DOCKER-DEV-SERVER",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "uvicorn --reload in the production image"
+ },
+ {
+  "rule": "DOCKER-ROOT",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "runs as root"
+ },
+ {
+  "rule": "DOCKER-NO-HEALTHCHECK",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "no HEALTHCHECK"
+ },
+ {
+  "rule": "DOCKER-NO-DOCKERIGNORE",
+  "file": "backend/Dockerfile",
+  "count": 1,
+  "bug": "no .dockerignore: .env goes into the image"
+ },
+ {
+  "rule": "DOCKER-UNPINNED",
+  "file": "gateway/Dockerfile",
+  "count": 1,
+  "bug": "debian:latest"
+ },
+ {
+  "rule": "DOCKER-ROOT",
+  "file": "gateway/Dockerfile",
+  "count": 1,
+  "bug": "runs as root"
+ },
+ {
+  "rule": "JS-LOCALHOST",
+  "file": "frontend/src/api.ts",
+  "count": 1,
+  "bug": "API URL hardcoded to localhost"
+ },
+ {
+  "rule": "JS-TOKEN-STORAGE",
+  "file": "frontend/src/api.ts",
+  "count": 1,
+  "bug": "auth token in localStorage, readable by any XSS"
+ },
+ {
+  "rule": "CONTRACT-MISSING-ROUTE",
+  "file": "frontend/src/api.ts",
+  "count": 3,
+  "bug": "login, cart and refund endpoints do not exist on any backend"
+ },
+ {
+  "rule": "CONTRACT-METHOD-MISMATCH",
+  "file": "frontend/src/api.ts",
+  "count": 1,
+  "bug": "DELETE /api/products/{id}, but the backend only has GET"
+ },
+ {
+  "rule": "JS-PUBLIC-SECRET",
+  "file": "frontend/src/config.ts",
+  "count": 1,
+  "bug": "Stripe secret key shipped to the browser via VITE_"
+ },
+ {
+  "rule": "JS-WEAK-RANDOM",
+  "file": "frontend/src/config.ts",
+  "count": 1,
+  "bug": "session token from Math.random"
+ },
+ {
+  "rule": "TS-ANY",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 2,
+  "bug": "state typed as any"
+ },
+ {
+  "rule": "JS-ASYNC-EFFECT",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "async useEffect: React gets a Promise as cleanup"
+ },
+ {
+  "rule": "JS-UNHANDLED-PROMISE",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "fetch chain without .catch"
+ },
+ {
+  "rule": "JS-PARSEINT",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "parseInt without radix"
+ },
+ {
+  "rule": "JS-LOOSE-EQ",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "qty == 0 also matches '' and null"
+ },
+ {
+  "rule": "JS-NAN-COMPARE",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "=== NaN is always false: the price check never fires"
+ },
+ {
+  "rule": "JS-ASYNC-FOREACH",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "await inside forEach is never awaited"
+ },
+ {
+  "rule": "TS-IGNORE",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "@ts-ignore hides a real type error"
+ },
+ {
+  "rule": "JS-EMPTY-CATCH",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "analytics errors swallowed"
+ },
+ {
+  "rule": "JS-XSS-REACT",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "product description rendered as raw HTML"
+ },
+ {
+  "rule": "JS-BLANK-REL",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "target=_blank without rel=noopener"
+ },
+ {
+  "rule": "JS-KEY-INDEX",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "index as React key on a list that changes"
+ },
+ {
+  "rule": "JS-XSS-SINK",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "innerHTML from promo data"
+ },
+ {
+  "rule": "JS-EVAL",
+  "file": "frontend/src/pages/ProductPage.tsx",
+  "count": 1,
+  "bug": "eval of a promo rule"
+ },
+ {
+  "rule": "PKG-NO-ENGINES",
+  "file": "frontend/package.json",
+  "count": 1,
+  "bug": "Node version unspecified"
+ },
+ {
+  "rule": "DEP-VULN",
+  "file": "frontend/package-lock.json",
+  "count": 2,
+  "bug": "axios 0.21.0 and lodash 4.17.15 have known CVEs"
+ },
+ {
+  "rule": "GO-TLS-OFF",
+  "file": "gateway/main.go",
+  "count": 1,
+  "bug": "InsecureSkipVerify on the Stripe client"
+ },
+ {
+  "rule": "GO-PANIC",
+  "file": "gateway/main.go",
+  "count": 1,
+  "bug": "panic in a request handler"
+ },
+ {
+  "rule": "GO-IGNORED-ERR",
+  "file": "gateway/main.go",
+  "count": 2,
+  "bug": "read and exec errors discarded"
+ },
+ {
+  "rule": "GO-SQLI",
+  "file": "gateway/main.go",
+  "count": 1,
+  "bug": "UPDATE built with fmt.Sprintf: SQL injection"
+ },
+ {
+  "rule": "GO-NO-TIMEOUT",
+  "file": "gateway/main.go",
+  "count": 1,
+  "bug": "http.Get with the default client: no timeout"
+ },
+ {
+  "rule": "GO-SHELL",
+  "file": "gateway/main.go",
+  "count": 1,
+  "bug": "sh -c with a URL parameter: command injection"
+ },
+ {
+  "rule": "DEP-VULN",
+  "file": "gateway/go.mod",
+  "count": 2,
+  "bug": "gin v1.6.3 and x/net v0.7.0 have known CVEs"
+ },
+ {
+  "rule": "JS-TLS-OFF",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "Postgres TLS verification disabled"
+ },
+ {
+  "rule": "JS-CORS-STAR",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "CORS origin *"
+ },
+ {
+  "rule": "API-ASYNC-NO-CATCH",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "Express 4 async handler: a rejection hangs the request"
+ },
+ {
+  "rule": "API-NO-AUTH",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "anyone can send email as the shop"
+ },
+ {
+  "rule": "JS-SQLI",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "user id interpolated into SQL"
+ },
+ {
+  "rule": "JS-CMD-INJECTION",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "subject interpolated into a shell command"
+ },
+ {
+  "rule": "JS-NEW-FUNCTION",
+  "file": "notifications/server.js",
+  "count": 1,
+  "bug": "template code from the query string executed"
+ },
+ {
+  "rule": "DEP-WILDCARD",
+  "file": "notifications/package.json",
+  "count": 1,
+  "bug": "node-fetch: '*' accepts any version"
+ },
+ {
+  "rule": "PKG-NO-ENGINES",
+  "file": "notifications/package.json",
+  "count": 1,
+  "bug": "Node version unspecified"
+ },
+ {
+  "rule": "COMPOSE-UNPINNED",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "postgres image with no tag"
+ },
+ {
+  "rule": "COMPOSE-LITERAL-PASSWORD",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "DB password in the compose file"
+ },
+ {
+  "rule": "COMPOSE-DB-EXPOSED",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "Postgres published on every interface"
+ },
+ {
+  "rule": "COMPOSE-HOST-NET",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "host networking"
+ },
+ {
+  "rule": "COMPOSE-PRIVILEGED",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "privileged container"
+ },
+ {
+  "rule": "COMPOSE-DOCKER-SOCK",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "Docker socket mounted: container escape to host root"
+ },
+ {
+  "rule": "COMPOSE-NO-RESTART",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "no restart policy"
+ },
+ {
+  "rule": "COMPOSE-NO-HEALTHCHECK",
+  "file": "docker-compose.yml",
+  "count": 1,
+  "bug": "no healthchecks"
+ },
+ {
+  "rule": "DEPLOY-ENV-TRACKED",
+  "file": ".env",
+  "count": 1,
+  "bug": ".env with production credentials committed to git"
+ },
+ {
+  "rule": "DEPLOY-NO-GITIGNORE",
+  "file": "-",
+  "count": 1,
+  "bug": "no .gitignore"
+ },
+ {
+  "rule": "DEPLOY-NO-HEALTH-ROUTE",
+  "file": "-",
+  "count": 1,
+  "bug": "no health endpoint for the orchestrator"
+ },
+ {
+  "rule": "QA-NO-TESTS",
+  "file": "-",
+  "count": 1,
+  "bug": "no tests at all"
+ },
+ {
+  "rule": "QA-NO-CI",
+  "file": "-",
+  "count": 1,
+  "bug": "no CI pipeline"
+ }
+]
