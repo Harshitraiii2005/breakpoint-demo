@@ -23,7 +23,7 @@
     SQL built with string interpolation: SQL injection
     fix: Use parameterized queries
 
- HIGH  37
+ HIGH  38
   DEPLOY-NO-GITIGNORE      -
     Git repo with no .gitignore
   DOCKER-SECRET-IN-IMAGE   backend/Dockerfile:2
@@ -44,6 +44,9 @@
   API-NO-AUTH              backend/app/main.py:37
     POST /api/products has no visible auth dependency
     fix: Add Depends(current_user) / login_required, or confirm it is intentionally public
+  PY-UNAWAITED             backend/app/main.py:50
+    Coroutine fetch_exchange_rates() is assigned but never awaited, so it never runs
+    fix: await it, or schedule it with asyncio.create_task()
   PY-ASSERT-TUPLE          backend/app/main.py:52
     assert on a tuple is always true: this check can never fail
     fix: assert cond, "message"  (no parentheses)
@@ -135,7 +138,7 @@
     new Function() is eval in disguise
     fix: Avoid dynamic code generation
 
- MEDIUM  34
+ MEDIUM  32
   QA-NO-TESTS              -
     No test files found
     fix: Add tests; start with the API contract and auth paths
@@ -189,12 +192,6 @@
   JS-TOKEN-STORAGE         frontend/src/api.ts:7
     Auth token in localStorage is readable by any XSS
     fix: Use httpOnly, Secure, SameSite cookies
-  JS-UNHANDLED-PROMISE     frontend/src/api.ts:11
-    Promise chain without .catch(): unhandled rejection
-    fix: Add .catch() or use try/await
-  JS-UNHANDLED-PROMISE     frontend/src/api.ts:13
-    Promise chain without .catch(): unhandled rejection
-    fix: Add .catch() or use try/await
   JS-WEAK-RANDOM           frontend/src/config.ts:2
     Math.random used for a security value
     fix: Use crypto.randomUUID / crypto.getRandomValues
@@ -238,7 +235,7 @@
     Express async handler POST /notify has no try/catch: a rejection hangs the request
     fix: Wrap in try/catch -> next(err), or use express-async-errors
 
- LOW  19
+ LOW  21
   DEPLOY-NO-HEALTH-ROUTE   -
     No health/readiness endpoint: orchestrators cannot detect a dead app
     fix: Add GET /health
@@ -270,6 +267,12 @@
     No restart policy on any service
   COMPOSE-NO-HEALTHCHECK   docker-compose.yml:1
     No healthcheck on any service
+  TS-ANY                   frontend/src/pages/ProductPage.tsx:5
+    'any' defeats type safety
+    fix: Type it properly or use unknown
+  TS-ANY                   frontend/src/pages/ProductPage.tsx:6
+    'any' defeats type safety
+    fix: Type it properly or use unknown
   JS-PARSEINT              frontend/src/pages/ProductPage.tsx:18
     parseInt without radix
     fix: parseInt(x, 10)
@@ -313,6 +316,6 @@
     fix: Dead endpoint? Remove or document
 
 ------------------------------------------------------------
-   CRITICAL 5    HIGH 37    MEDIUM 34    LOW 19    INFO 6 
-  19 files | 11 routes | 10 frontend calls | 10 dependencies checked | 9.3s
-  verdict: BLOCK RELEASE (42 findings at or above HIGH)
+   CRITICAL 5    HIGH 38    MEDIUM 32    LOW 21    INFO 6 
+  19 files | 11 routes | 10 frontend calls | 10 dependencies checked | 9.5s
+  verdict: BLOCK RELEASE (43 findings at or above HIGH)

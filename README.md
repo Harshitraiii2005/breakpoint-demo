@@ -27,16 +27,16 @@ python prove.py              # caught / missed / not-on-the-list
 
 ## Results
 
-Scanned with the published `breakpoint-scan 1.0.2`. The full report is in [`breakpoint-report.txt`](breakpoint-report.txt).
+| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed |
+|---|---|---|
+| Planted bugs caught | **94 of 97** | 97 of 97 |
+| Real bugs found that were not planted | 5 | 5 |
+| False positives | 2 | 0 |
+| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 32 MEDIUM · 21 LOW · 6 INFO |
+| Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) |
+| Scan time with `--deps` | 9.3 s | 9.5 s |
 
-| | |
-|---|---|
-| Verdict | **BLOCK RELEASE**: 42 findings at HIGH or above |
-| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO |
-| Planted bugs caught | **94 of 97** |
-| Real bugs found that were not planted | 5 |
-| False positives | 2 |
-| Scan time | 9.3 s (19 files, 11 routes, 10 frontend calls, 10 dependencies) |
+**Read the 1.0.3 column with care.** Its rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. The full 1.0.3 report is in [`breakpoint-report.txt`](breakpoint-report.txt).
 
 The top of the report:
 
@@ -61,10 +61,8 @@ The top of the report:
 - `gateway/Dockerfile` has no HEALTHCHECK and no `.dockerignore`.
 - The two routes in `notifications/server.js` are never called by the frontend. These are INFO findings: another service calls them.
 
-### What 1.0.2 got wrong
+### What 1.0.2 got wrong (fixed in 1.0.3)
 
-Fixes for all three are ready for the next breakpoint release.
-
-- **Missed (2):** `useState<any>()` in `ProductPage.tsx`. `any` used as a generic argument is not detected.
-- **Missed (1):** `rates = fetch_exchange_rates()` in `backend/app/main.py`. A coroutine assigned to a variable and never awaited is not detected; only bare calls are.
-- **False positives (2):** `export const listProducts = () => fetch(...).then(...)` in `frontend/src/api.ts` is reported as an unhandled promise, but it returns the promise to its caller.
+- **Missed (2):** `useState<any>()` in `ProductPage.tsx`. `any` used as a generic argument was not detected.
+- **Missed (1):** `rates = fetch_exchange_rates()` in `backend/app/main.py`. A coroutine assigned to a variable and never awaited was not detected; only bare calls were.
+- **False positives (2):** `export const listProducts = () => fetch(...).then(...)` in `frontend/src/api.ts` was reported as an unhandled promise, but it returns the promise to its caller.
