@@ -1,0 +1,318 @@
+
+  ____                 _    ____       _       _
+ | __ ) _ __ ___  __ _| | _|  _ \ ___ (_)_ __ | |_
+ |  _ \| '__/ _ \/ _` | |/ / |_) / _ \| | '_ \| __|
+ | |_) | | |  __/ (_| |   <|  __/ (_) | | | | | |_
+ |____/|_|  \___|\__,_|_|\_\_|   \___/|_|_| |_|\__|
+   break it before production does
+
+ CRITICAL  5
+  DEPLOY-ENV-TRACKED       .env:1
+    .env is tracked by git: secrets are in history
+    fix: git rm --cached, rotate every secret in it
+  PY-SQLI                  backend/app/main.py:24
+    SQL built with string formatting: SQL injection
+    fix: Use bound parameters
+  DEP-VULN                 backend/requirements.txt:3
+    PyYAML 5.3 (PyPI) has known vulnerabilities: GHSA-6757-jp84-gxfx, GHSA-8q59-q68h-6hv4, PYSEC-2020-96, PYSEC-2021-142
+    fix: Upgrade to 5.4 or later; https://osv.dev/vulnerability/GHSA-6757-jp84-gxfx
+  GO-SQLI                  gateway/main.go:35
+    SQL built via string formatting
+    fix: Use placeholders ($1 / ?)
+  JS-SQLI                  notifications/server.js:13
+    SQL built with string interpolation: SQL injection
+    fix: Use parameterized queries
+
+ HIGH  37
+  DEPLOY-NO-GITIGNORE      -
+    Git repo with no .gitignore
+  DOCKER-SECRET-IN-IMAGE   backend/Dockerfile:2
+    Secret baked into image layers
+    fix: Inject at runtime / use build secrets
+  DOCKER-CURL-PIPE         backend/Dockerfile:4
+    curl | sh executes unverified remote code at build
+    fix: Download, verify checksum, then run
+  CFG-DEBUG-TRUE           backend/app/main.py:7
+    DEBUG = True hardcoded
+    fix: Read from env, default False
+  CFG-CORS-WILDCARD        backend/app/main.py:11
+    Wildcard CORS with credentials enabled
+    fix: Whitelist exact origins
+  SECRET                   backend/app/main.py:14
+    Hardcoded credential in source
+    fix: Move to env / secret manager and rotate it
+  API-NO-AUTH              backend/app/main.py:37
+    POST /api/products has no visible auth dependency
+    fix: Add Depends(current_user) / login_required, or confirm it is intentionally public
+  PY-ASSERT-TUPLE          backend/app/main.py:52
+    assert on a tuple is always true: this check can never fail
+    fix: assert cond, "message"  (no parentheses)
+  API-NO-AUTH              backend/app/orders.py:28
+    POST /api/orders has no visible auth dependency
+    fix: Add Depends(current_user) / login_required, or confirm it is intentionally public
+  PY-UNSAFE-DESERIALIZE    backend/app/orders.py:30
+    pickle.loads() on untrusted data allows code execution
+    fix: Use JSON or a safe format
+  PY-YAML-LOAD             backend/app/orders.py:31
+    yaml.load without a safe Loader
+    fix: Use yaml.safe_load
+  API-NO-AUTH              backend/app/orders.py:37
+    DELETE /api/orders/{oid} has no visible auth dependency
+    fix: Add Depends(current_user) / login_required, or confirm it is intentionally public
+  PY-SHELL-TRUE            backend/app/orders.py:39
+    subprocess with shell=True
+    fix: Pass an args list, drop shell=True
+  DEP-VULN                 backend/requirements.txt:1
+    fastapi 0.65.1 (PyPI) has known vulnerabilities: GHSA-8h2j-cgx8-6xv7, PYSEC-2021-100, PYSEC-2024-38
+    fix: Upgrade to 0.109.1 or later; https://osv.dev/vulnerability/GHSA-8h2j-cgx8-6xv7
+  DEP-VULN                 backend/requirements.txt:2
+    requests 2.19.1 (PyPI) has known vulnerabilities: GHSA-9hjg-9r4m-mvj7, GHSA-9wx4-h78v-vm56, GHSA-gc5v-m9x4-r6x2, GHSA-j8r2-6x86-q33q (+6 more)
+    fix: Upgrade to 2.33.0 or later; https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7
+  DEP-VULN                 backend/requirements.txt:4
+    Jinja2 2.10 (PyPI) has known vulnerabilities: GHSA-462w-v97r-4m45, GHSA-cpwx-vrp4-4pq7, GHSA-g3rq-g295-4j3m, GHSA-h5c8-rqwp-cp95 (+8 more)
+    fix: Upgrade to 3.1.6 or later; https://osv.dev/vulnerability/GHSA-462w-v97r-4m45
+  COMPOSE-LITERAL-PASSWORD docker-compose.yml:6
+    Password hardcoded in compose file
+    fix: Use env_file / secrets
+  COMPOSE-PRIVILEGED       docker-compose.yml:21
+    Privileged container
+    fix: Drop privileged; add only needed capabilities
+  COMPOSE-DOCKER-SOCK      docker-compose.yml:23
+    Docker socket mounted: container escape = host root
+    fix: Avoid or use a socket proxy
+  DEP-VULN                 frontend/package-lock.json:8
+    axios 0.21.0 (npm) has known vulnerabilities: GHSA-3g43-6gmg-66jw, GHSA-3p68-rc4w-qgx5, GHSA-43fc-jf86-j433, GHSA-4w2v-q235-vp99 (+21 more)
+    fix: Upgrade to 0.33.0 or later; https://osv.dev/vulnerability/GHSA-3g43-6gmg-66jw
+  DEP-VULN                 frontend/package-lock.json:9
+    lodash 4.17.15 (npm) has known vulnerabilities: GHSA-29mw-wpgm-hmr9, GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw, GHSA-r5fr-rjxr-66jc (+1 more)
+    fix: Upgrade to 4.18.0 or later; https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:6
+    Frontend calls POST /api/auth/login but no backend route matches
+    fix: Fix the URL, add the route, or ignore if a proxy/rewrite handles it
+  CONTRACT-METHOD-MISMATCH frontend/src/api.ts:15
+    Frontend sends DELETE /api/products/{} but backend only allows GET
+    fix: Align the HTTP method
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:17
+    Frontend calls GET /api/cart but no backend route matches
+    fix: Fix the URL, add the route, or ignore if a proxy/rewrite handles it
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:27
+    Frontend calls POST /api/payments/{}/refund but no backend route matches
+    fix: Fix the URL, add the route, or ignore if a proxy/rewrite handles it
+  JS-PUBLIC-SECRET         frontend/src/config.ts:1
+    Secret exposed to the browser bundle via public env prefix
+    fix: Keep secrets server-side only
+  JS-NAN-COMPARE           frontend/src/pages/ProductPage.tsx:19
+    Comparison with NaN is always false
+    fix: Use Number.isNaN(x)
+  JS-XSS-SINK              frontend/src/pages/ProductPage.tsx:48
+    Raw HTML sink, XSS if any input is user-controlled
+    fix: Use textContent or sanitize with DOMPurify
+  JS-EVAL                  frontend/src/pages/ProductPage.tsx:49
+    eval() executes arbitrary code
+    fix: Remove eval; use JSON.parse or a safe parser
+  DEP-VULN                 gateway/go.mod:6
+    github.com/gin-gonic/gin v1.6.3 (Go) has known vulnerabilities: GHSA-2c4m-59x9-fr2g, GHSA-3vp4-m3rf-835h, GHSA-h395-qcrw-5vmq, GO-2021-0052 (+1 more)
+    fix: Upgrade to 1.9.1 or later; https://osv.dev/vulnerability/GHSA-2c4m-59x9-fr2g
+  DEP-VULN                 gateway/go.mod:7
+    golang.org/x/net v0.7.0 (Go) has known vulnerabilities: GHSA-2wrh-6pvc-2jm9, GHSA-4374-p667-p6c8, GHSA-4v7x-pqxf-cx7m, GHSA-5cv4-jp36-h3mw (+26 more)
+    fix: Upgrade to 0.62.0 or later; https://osv.dev/vulnerability/GHSA-2wrh-6pvc-2jm9
+  GO-TLS-OFF               gateway/main.go:17
+    TLS verification disabled
+    fix: Remove InsecureSkipVerify
+  GO-SHELL                 gateway/main.go:44
+    Shell invocation, injection risk
+    fix: Pass args directly to exec.Command
+  JS-TLS-OFF               notifications/server.js:7
+    TLS verification disabled
+    fix: Remove; fix the certificate instead
+  API-NO-AUTH              notifications/server.js:12
+    POST /notify has no visible auth middleware
+    fix: Add authentication/authorization or confirm it is intentionally public
+  JS-CMD-INJECTION         notifications/server.js:14
+    Shell command built from interpolated input
+    fix: Use execFile with an args array
+  JS-NEW-FUNCTION          notifications/server.js:19
+    new Function() is eval in disguise
+    fix: Avoid dynamic code generation
+
+ MEDIUM  34
+  QA-NO-TESTS              -
+    No test files found
+    fix: Add tests; start with the API contract and auth paths
+  DOCKER-UNPINNED          backend/Dockerfile:1
+    Base image 'python' is unpinned/latest: builds are not reproducible
+    fix: Pin a version tag or digest
+  DOCKER-ROOT              backend/Dockerfile:1
+    Container runs as root
+    fix: Add a non-root USER
+  DOCKER-DEV-SERVER        backend/Dockerfile:8
+    Dev server/reload mode in a deployable image
+    fix: Use a production server (gunicorn/uvicorn workers, next start)
+  PY-BARE-EXCEPT           backend/app/main.py:32
+    Bare except catches KeyboardInterrupt/SystemExit and hides bugs
+    fix: Catch specific exceptions
+  PY-SWALLOWED             backend/app/main.py:32
+    Exception silently swallowed
+    fix: Log it or handle it
+  PY-DUP-KEY               backend/app/main.py:34
+    Duplicate dict key 'name': the earlier value is silently lost
+    fix: Remove or rename the duplicate
+  PY-BLOCKING-IN-ASYNC     backend/app/main.py:46
+    Blocking call requests.get() inside async def fetch_exchange_rates() stalls the event loop
+    fix: Use an async client / asyncio.sleep / run_in_executor
+  PY-DISCARDED-RESULT      backend/app/main.py:51
+    Result of upper() is thrown away (strings are immutable)
+    fix: s = s.upper(...)
+  PY-MUTABLE-DEFAULT       backend/app/orders.py:15
+    Mutable default argument in list_orders()
+    fix: Default to None and create inside
+  PY-NO-TIMEOUT            backend/app/orders.py:33
+    requests call without timeout can hang forever
+    fix: Pass timeout=(connect, read)
+  PY-MKTEMP                backend/app/orders.py:40
+    tempfile.mktemp is race-prone
+    fix: Use NamedTemporaryFile / mkstemp
+  PY-FINALLY-EXIT          backend/app/orders.py:48
+    return/break/continue in finally silently discards any in-flight exception
+    fix: Move it out of the finally block
+  COMPOSE-UNPINNED         docker-compose.yml:3
+    Image 'postgres' unpinned/latest
+    fix: Pin a version
+  COMPOSE-DB-EXPOSED       docker-compose.yml:8
+    Database port published on all interfaces
+    fix: Bind 127.0.0.1 or keep it on the internal network
+  COMPOSE-HOST-NET         docker-compose.yml:17
+    Host networking removes isolation
+  JS-LOCALHOST             frontend/src/api.ts:3
+    Hardcoded localhost URL breaks in production
+    fix: Read the base URL from environment config
+  JS-TOKEN-STORAGE         frontend/src/api.ts:7
+    Auth token in localStorage is readable by any XSS
+    fix: Use httpOnly, Secure, SameSite cookies
+  JS-UNHANDLED-PROMISE     frontend/src/api.ts:11
+    Promise chain without .catch(): unhandled rejection
+    fix: Add .catch() or use try/await
+  JS-UNHANDLED-PROMISE     frontend/src/api.ts:13
+    Promise chain without .catch(): unhandled rejection
+    fix: Add .catch() or use try/await
+  JS-WEAK-RANDOM           frontend/src/config.ts:2
+    Math.random used for a security value
+    fix: Use crypto.randomUUID / crypto.getRandomValues
+  JS-ASYNC-EFFECT          frontend/src/pages/ProductPage.tsx:8
+    async useEffect callback: React gets a Promise as cleanup and rejections go unhandled
+    fix: Declare an async function inside the effect and call it
+  JS-UNHANDLED-PROMISE     frontend/src/pages/ProductPage.tsx:13
+    Promise chain without .catch(): unhandled rejection
+    fix: Add .catch() or use try/await
+  JS-ASYNC-FOREACH         frontend/src/pages/ProductPage.tsx:24
+    async callback in forEach is never awaited
+    fix: Use for...of with await, or Promise.all(map())
+  JS-EMPTY-CATCH           frontend/src/pages/ProductPage.tsx:30
+    Empty catch block swallows errors
+    fix: Handle or log the error
+  JS-XSS-REACT             frontend/src/pages/ProductPage.tsx:36
+    dangerouslySetInnerHTML bypasses React escaping
+    fix: Sanitize input or render as React nodes
+  DOCKER-ROOT              gateway/Dockerfile:1
+    Container runs as root
+    fix: Add a non-root USER
+  DOCKER-UNPINNED          gateway/Dockerfile:6
+    Base image 'debian:latest' is unpinned/latest: builds are not reproducible
+    fix: Pin a version tag or digest
+  GO-IGNORED-ERR           gateway/main.go:34
+    Error value discarded
+    fix: Handle or propagate the error
+  GO-NO-TIMEOUT            gateway/main.go:40
+    http.DefaultClient has no timeout, can hang forever
+    fix: Use &http.Client{Timeout: ...}
+  GO-IGNORED-ERR           gateway/main.go:44
+    Error value discarded
+    fix: Handle or propagate the error
+  DEP-WILDCARD             notifications/package.json:1
+    node-fetch: '*' accepts any version
+    fix: Pin a range
+  JS-CORS-STAR             notifications/server.js:9
+    CORS origin '*'
+    fix: Whitelist exact origins
+  API-ASYNC-NO-CATCH       notifications/server.js:12
+    Express async handler POST /notify has no try/catch: a rejection hangs the request
+    fix: Wrap in try/catch -> next(err), or use express-async-errors
+
+ LOW  19
+  DEPLOY-NO-HEALTH-ROUTE   -
+    No health/readiness endpoint: orchestrators cannot detect a dead app
+    fix: Add GET /health
+  DOCKER-NO-HEALTHCHECK    backend/Dockerfile:1
+    No HEALTHCHECK
+    fix: Add HEALTHCHECK so the platform can restart a hung app
+  DOCKER-APT-CACHE         backend/Dockerfile:1
+    apt lists not cleaned: bloated image
+    fix: rm -rf /var/lib/apt/lists/* in the same RUN
+  DOCKER-PIP-CACHE         backend/Dockerfile:1
+    pip cache kept in image
+    fix: pip install --no-cache-dir
+  DOCKER-NO-DOCKERIGNORE   backend/Dockerfile:1
+    No .dockerignore: .env/.git/node_modules may leak into the image
+    fix: Add .dockerignore
+  DOCKER-ADD               backend/Dockerfile:5
+    ADD used where COPY is enough
+    fix: Use COPY
+  PY-EQ-NONE               backend/app/orders.py:16
+    == None comparison
+    fix: Use 'is None'
+  PY-WEAK-HASH             backend/app/orders.py:32
+    hashlib.md5 is weak for security use
+    fix: Use sha256+ (bcrypt/argon2 for passwords)
+  DEP-UNPINNED             backend/requirements.txt:5
+    'uvicorn' is not pinned to an exact version
+    fix: Pin with == (or use a lockfile) for reproducible deploys
+  COMPOSE-NO-RESTART       docker-compose.yml:1
+    No restart policy on any service
+  COMPOSE-NO-HEALTHCHECK   docker-compose.yml:1
+    No healthcheck on any service
+  JS-PARSEINT              frontend/src/pages/ProductPage.tsx:18
+    parseInt without radix
+    fix: parseInt(x, 10)
+  JS-LOOSE-EQ              frontend/src/pages/ProductPage.tsx:19
+    Loose equality (==/!=) coerces types
+    fix: Use === / !==
+  TS-IGNORE                frontend/src/pages/ProductPage.tsx:28
+    Type checking suppressed
+    fix: Fix the type error instead
+  JS-BLANK-REL             frontend/src/pages/ProductPage.tsx:37
+    target=_blank without rel=noopener
+    fix: Add rel="noopener noreferrer"
+  JS-KEY-INDEX             frontend/src/pages/ProductPage.tsx:40
+    Array index used as React key causes state bugs on reorder
+    fix: Use a stable unique id
+  DOCKER-NO-HEALTHCHECK    gateway/Dockerfile:1
+    No HEALTHCHECK
+    fix: Add HEALTHCHECK so the platform can restart a hung app
+  DOCKER-NO-DOCKERIGNORE   gateway/Dockerfile:1
+    No .dockerignore: .env/.git/node_modules may leak into the image
+    fix: Add .dockerignore
+  GO-PANIC                 gateway/main.go:32
+    panic in library/service code
+    fix: Return an error instead
+
+ INFO  6
+  QA-NO-CI                 -
+    No CI pipeline config found
+  PY-UTCNOW                backend/app/orders.py:24
+    datetime.utcnow() is deprecated and returns naive time
+    fix: datetime.now(timezone.utc)
+  PKG-NO-ENGINES           frontend/package.json:1
+    No engines.node: runtime version is unspecified
+  PKG-NO-ENGINES           notifications/package.json:1
+    No engines.node: runtime version is unspecified
+  API-UNUSED-ROUTE         notifications/server.js:12
+    POST /notify is never called by the frontend
+    fix: Dead endpoint? Remove or document
+  API-UNUSED-ROUTE         notifications/server.js:18
+    GET /templates/{} is never called by the frontend
+    fix: Dead endpoint? Remove or document
+
+------------------------------------------------------------
+   CRITICAL 5    HIGH 37    MEDIUM 34    LOW 19    INFO 6 
+  19 files | 11 routes | 10 frontend calls | 10 dependencies checked | 9.3s
+  verdict: BLOCK RELEASE (42 findings at or above HIGH)

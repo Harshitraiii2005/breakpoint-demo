@@ -1,6 +1,6 @@
 # breakpoint demo: Acme Shop
 
-A small full-stack shop with **real-world bugs planted on purpose**, used to prove what
+A small full-stack shop with **real-world bugs planted on purpose**. It exists to show what
 [breakpoint](https://github.com/Harshitraiii2005/breakpoint) catches before a release.
 
 | Service | Stack |
@@ -10,14 +10,61 @@ A small full-stack shop with **real-world bugs planted on purpose**, used to pro
 | `gateway/` | Go (gin) payments gateway |
 | `notifications/` | Node (Express) email service |
 
-Every planted bug is listed in [`planted-bugs.json`](planted-bugs.json).
+Docker, compose and dependency files are included and contain planted bugs too.
 
-## Run it
+**Do not deploy this code.** It is broken on purpose. The passwords and keys in it are fake.
+
+## How the test works
+
+1. Every planted bug is listed in [`planted-bugs.json`](planted-bugs.json): rule, file, count and what is wrong. The list was written before breakpoint was first run on this repo.
+2. [`prove.py`](prove.py) runs `breakpoint scan . --deps` and checks off each listed bug. It also prints every finding that is not on the list, so false positives can't hide.
 
 ```bash
 pipx install breakpoint-scan
-breakpoint scan .            # the release report
-python prove.py              # checks every planted bug was caught
+breakpoint scan . --deps     # the release report (--deps checks CVEs through osv.dev)
+python prove.py              # caught / missed / not-on-the-list
 ```
 
-**Do not deploy this code.** It is broken on purpose.
+## Results
+
+Scanned with the published `breakpoint-scan 1.0.2`. The full report is in [`breakpoint-report.txt`](breakpoint-report.txt).
+
+| | |
+|---|---|
+| Verdict | **BLOCK RELEASE**: 42 findings at HIGH or above |
+| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO |
+| Planted bugs caught | **94 of 97** |
+| Real bugs found that were not planted | 5 |
+| False positives | 2 |
+| Scan time | 9.3 s (19 files, 11 routes, 10 frontend calls, 10 dependencies) |
+
+The top of the report:
+
+```
+ CRITICAL  5
+  DEPLOY-ENV-TRACKED       .env:1                       .env is tracked by git: secrets are in history
+  PY-SQLI                  backend/app/main.py:24       SQL built with string formatting: SQL injection
+  DEP-VULN                 backend/requirements.txt:3   PyYAML 5.3 (PyPI) has known vulnerabilities: GHSA-6757-jp84-gxfx, ...
+  GO-SQLI                  gateway/main.go:35           SQL built via string formatting
+  JS-SQLI                  notifications/server.js:13   SQL built with string interpolation: SQL injection
+
+ HIGH (contract checks)
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:6        Frontend calls POST /api/auth/login but no backend route matches
+  CONTRACT-METHOD-MISMATCH frontend/src/api.ts:15       Frontend sends DELETE /api/products/{} but backend only allows GET
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:17       Frontend calls GET /api/cart but no backend route matches
+  CONTRACT-MISSING-ROUTE   frontend/src/api.ts:27       Frontend calls POST /api/payments/{}/refund but no backend route matches
+```
+
+### Real bugs that were not planted
+
+- `fastapi 0.65.1` in `backend/requirements.txt` has known CVEs. It was left off the list by mistake.
+- `gateway/Dockerfile` has no HEALTHCHECK and no `.dockerignore`.
+- The two routes in `notifications/server.js` are never called by the frontend. These are INFO findings: another service calls them.
+
+### What 1.0.2 got wrong
+
+Fixes for all three are ready for the next breakpoint release.
+
+- **Missed (2):** `useState<any>()` in `ProductPage.tsx`. `any` used as a generic argument is not detected.
+- **Missed (1):** `rates = fetch_exchange_rates()` in `backend/app/main.py`. A coroutine assigned to a variable and never awaited is not detected; only bare calls are.
+- **False positives (2):** `export const listProducts = () => fetch(...).then(...)` in `frontend/src/api.ts` is reported as an unhandled promise, but it returns the promise to its caller.
