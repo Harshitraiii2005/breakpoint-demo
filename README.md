@@ -27,7 +27,7 @@ python prove.py              # caught / missed / not-on-the-list
 
 ## Results
 
-| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed | 1.0.4 and 1.0.5 |
+| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed | 1.0.4 to 1.0.6 |
 |---|---|---|---|
 | Planted bugs caught | **94 of 97** | 97 of 97 | 97 of 97 |
 | Real bugs found that were not planted | 5 | 5 | 6 |
@@ -36,7 +36,7 @@ python prove.py              # caught / missed / not-on-the-list
 | Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) |
 | Scan time with `--deps` | 9.3 s | 9.5 s | 8.9 s cold; 0.2 s on a repeat run (OSV cache) |
 
-**Read the later columns with care.** Their rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. 1.0.4 and 1.0.5 report the same findings here; they also put DOCKER-ROOT and DEP-WILDCARD on the right line instead of line 1. The full 1.0.5 report is in [`breakpoint-report.txt`](breakpoint-report.txt).
+**Read the later columns with care.** Their rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. 1.0.4, 1.0.5 and 1.0.6 report the same findings here; they also put DOCKER-ROOT and DEP-WILDCARD on the right line instead of line 1. The full report (identical for 1.0.5 and 1.0.6) is in [`breakpoint-report.txt`](breakpoint-report.txt).
 
 **Blind numbers on real code** are in breakpoint's [benchmark report](https://github.com/Harshitraiii2005/breakpoint/blob/main/benchmark/REPORT.md): two sets of 4 open-source repos that no version had scanned, labelled without knowing which version produced each finding.
 
