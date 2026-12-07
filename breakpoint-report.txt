@@ -138,19 +138,19 @@
     new Function() is eval in disguise
     fix: Avoid dynamic code generation
 
- MEDIUM  32
+ MEDIUM  33
   QA-NO-TESTS              -
     No test files found
     fix: Add tests; start with the API contract and auth paths
   DOCKER-UNPINNED          backend/Dockerfile:1
     Base image 'python' is unpinned/latest: builds are not reproducible
     fix: Pin a version tag or digest
-  DOCKER-ROOT              backend/Dockerfile:1
-    Container runs as root
-    fix: Add a non-root USER
   DOCKER-DEV-SERVER        backend/Dockerfile:8
     Dev server/reload mode in a deployable image
     fix: Use a production server (gunicorn/uvicorn workers, next start)
+  DOCKER-ROOT              backend/Dockerfile:8
+    Container runs as root
+    fix: Add a non-root USER
   PY-BARE-EXCEPT           backend/app/main.py:32
     Bare except catches KeyboardInterrupt/SystemExit and hides bugs
     fix: Catch specific exceptions
@@ -210,12 +210,15 @@
   JS-XSS-REACT             frontend/src/pages/ProductPage.tsx:36
     dangerouslySetInnerHTML bypasses React escaping
     fix: Sanitize input or render as React nodes
-  DOCKER-ROOT              gateway/Dockerfile:1
-    Container runs as root
-    fix: Add a non-root USER
   DOCKER-UNPINNED          gateway/Dockerfile:6
     Base image 'debian:latest' is unpinned/latest: builds are not reproducible
     fix: Pin a version tag or digest
+  DOCKER-ROOT              gateway/Dockerfile:8
+    Container runs as root
+    fix: Add a non-root USER
+  GO-NO-TIMEOUT            gateway/main.go:16
+    http.Client without a Timeout can hang forever
+    fix: Set Timeout (e.g. 30 * time.Second)
   GO-IGNORED-ERR           gateway/main.go:34
     Error value discarded
     fix: Handle or propagate the error
@@ -225,7 +228,7 @@
   GO-IGNORED-ERR           gateway/main.go:44
     Error value discarded
     fix: Handle or propagate the error
-  DEP-WILDCARD             notifications/package.json:1
+  DEP-WILDCARD             notifications/package.json:5
     node-fetch: '*' accepts any version
     fix: Pin a range
   JS-CORS-STAR             notifications/server.js:9
@@ -316,6 +319,6 @@
     fix: Dead endpoint? Remove or document
 
 ------------------------------------------------------------
-   CRITICAL 5    HIGH 38    MEDIUM 32    LOW 21    INFO 6 
-  19 files | 11 routes | 10 frontend calls | 10 dependencies checked | 9.5s
+   CRITICAL 5    HIGH 38    MEDIUM 33    LOW 21    INFO 6 
+  19 files | 11 routes | 10 frontend calls | 10 dependencies checked | 8.9s
   verdict: BLOCK RELEASE (43 findings at or above HIGH)

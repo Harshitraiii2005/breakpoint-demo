@@ -27,16 +27,18 @@ python prove.py              # caught / missed / not-on-the-list
 
 ## Results
 
-| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed |
-|---|---|---|
-| Planted bugs caught | **94 of 97** | 97 of 97 |
-| Real bugs found that were not planted | 5 | 5 |
-| False positives | 2 | 0 |
-| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 32 MEDIUM · 21 LOW · 6 INFO |
-| Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) |
-| Scan time with `--deps` | 9.3 s | 9.5 s |
+| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed | 1.0.4 and 1.0.5 |
+|---|---|---|---|
+| Planted bugs caught | **94 of 97** | 97 of 97 | 97 of 97 |
+| Real bugs found that were not planted | 5 | 5 | 6 |
+| False positives | 2 | 0 | 0 |
+| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 32 MEDIUM · 21 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 33 MEDIUM · 21 LOW · 6 INFO |
+| Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) |
+| Scan time with `--deps` | 9.3 s | 9.5 s | 8.9 s cold; 0.2 s on a repeat run (OSV cache) |
 
-**Read the 1.0.3 column with care.** Its rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. The full 1.0.3 report is in [`breakpoint-report.txt`](breakpoint-report.txt).
+**Read the later columns with care.** Their rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. 1.0.4 and 1.0.5 report the same findings here; they also put DOCKER-ROOT and DEP-WILDCARD on the right line instead of line 1. The full 1.0.5 report is in [`breakpoint-report.txt`](breakpoint-report.txt).
+
+**Blind numbers on real code** are in breakpoint's [benchmark report](https://github.com/Harshitraiii2005/breakpoint/blob/main/benchmark/REPORT.md): two sets of 4 open-source repos that no version had scanned, labelled without knowing which version produced each finding.
 
 The top of the report:
 
@@ -59,6 +61,7 @@ The top of the report:
 
 - `fastapi 0.65.1` in `backend/requirements.txt` has known CVEs. It was left off the list by mistake.
 - `gateway/Dockerfile` has no HEALTHCHECK and no `.dockerignore`.
+- `gateway/main.go:16`: the `stripe` HTTP client has no `Timeout`, so a stalled payment provider hangs the gateway. Found from 1.0.4 on; only the `http.Get` at line 40 was planted.
 - The two routes in `notifications/server.js` are never called by the frontend. These are INFO findings: another service calls them.
 
 ### What 1.0.2 got wrong (fixed in 1.0.3)
