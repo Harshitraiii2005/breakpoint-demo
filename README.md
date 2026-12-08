@@ -27,16 +27,18 @@ python prove.py              # caught / missed / not-on-the-list
 
 ## Results
 
-| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed | 1.0.4 to 1.0.6 |
-|---|---|---|---|
-| Planted bugs caught | **94 of 97** | 97 of 97 | 97 of 97 |
-| Real bugs found that were not planted | 5 | 5 | 6 |
-| False positives | 2 | 0 | 0 |
-| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 32 MEDIUM · 21 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 33 MEDIUM · 21 LOW · 6 INFO |
-| Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) |
-| Scan time with `--deps` | 9.3 s | 9.5 s | 8.9 s cold; 0.2 s on a repeat run (OSV cache) |
+| | 1.0.2: first run, blind | 1.0.3: after fixing what this repo exposed | 1.0.4 to 1.0.6 | 1.0.7 |
+|---|---|---|---|---|
+| Planted bugs caught | **94 of 97** | 97 of 97 | 97 of 97 | 97 of 97 |
+| Real bugs found that were not planted | 5 | 5 | 6 | 7 |
+| False positives | 2 | 0 | 0 | 0 |
+| Findings | 5 CRITICAL · 37 HIGH · 34 MEDIUM · 19 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 32 MEDIUM · 21 LOW · 6 INFO | 5 CRITICAL · 38 HIGH · 33 MEDIUM · 21 LOW · 6 INFO | 5 CRITICAL · 30 HIGH · 42 MEDIUM · 21 LOW · 6 INFO |
+| Verdict | BLOCK RELEASE (42 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) | BLOCK RELEASE (43 at HIGH or above) | BLOCK RELEASE (35 at HIGH or above) |
+| Scan time with `--deps` | 9.3 s | 9.5 s | 8.9 s cold; 0.2 s on a repeat run (OSV cache) | 7.6 to 15.6 s cold over 3 runs (CVE lookups over the network); 0.0 s on a repeat run |
 
 **Read the later columns with care.** Their rules were fixed using this repo, so it is a regression test now, not a blind test. The 1.0.2 column is the honest first result. 1.0.4, 1.0.5 and 1.0.6 report the same findings here; they also put DOCKER-ROOT and DEP-WILDCARD on the right line instead of line 1. The full report (identical for 1.0.5 and 1.0.6) is in [`breakpoint-report.txt`](breakpoint-report.txt).
+
+**1.0.7** finds one more real bug, the database password in `.env` (below). It also reports `CONTRACT-MISSING-ROUTE`, `CONTRACT-METHOD-MISMATCH` and `API-NO-AUTH` at MEDIUM instead of HIGH, which moves 8 findings from HIGH to MEDIUM. The findings are otherwise the same as 1.0.6.
 
 **Blind numbers on real code** are in breakpoint's [benchmark report](https://github.com/Harshitraiii2005/breakpoint/blob/main/benchmark/REPORT.md): two sets of 4 open-source repos that no version had scanned, labelled without knowing which version produced each finding.
 
@@ -63,6 +65,7 @@ The top of the report:
 - `gateway/Dockerfile` has no HEALTHCHECK and no `.dockerignore`.
 - `gateway/main.go:16`: the `stripe` HTTP client has no `Timeout`, so a stalled payment provider hangs the gateway. Found from 1.0.4 on; only the `http.Get` at line 40 was planted.
 - The two routes in `notifications/server.js` are never called by the frontend. These are INFO findings: another service calls them.
+- `.env:1`: `DATABASE_URL` has the database password inline (`SECRET`, MEDIUM). Found from 1.0.7 on; only the fact that `.env` is tracked by git was planted.
 
 ### What 1.0.2 got wrong (fixed in 1.0.3)
 
